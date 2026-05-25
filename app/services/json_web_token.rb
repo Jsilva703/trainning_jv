@@ -3,7 +3,7 @@ class JsonWebToken
 
   def self.encode(payload = {}, expires_at: nil, **claims)
     payload = payload.merge(claims)
-    expires_at ||= Time.current + 7.hours
+    expires_at ||= Time.current + 10.hours
     payload = payload.merge(exp: expires_at.to_i)
     JWT.encode(payload, secret_key, ALGORITHM)
   end

@@ -1,0 +1,13 @@
+/.bundle
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+
+.env
+.DS_Store
+coverage/
+node_modules/
+/vendor/bundle

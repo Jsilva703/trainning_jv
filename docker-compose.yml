@@ -1,0 +1,76 @@
+x-app: &app
+  build: .
+  volumes:
+    - .:/rails
+    - bundle_cache:/usr/local/bundle
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment: &app_environment
+    DATABASE_URL: postgres://postgres:postgres@postgres:5432/training_development
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: 5432
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    JWT_SECRET_KEY: development-secret
+    FRONTEND_ORIGIN: http://localhost:3001
+    RAILS_LOG_TO_STDOUT: "true"
+  stdin_open: true
+  tty: true
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: training_development
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    <<: *app
+    ports:
+      - "3000:3000"
+    command: bash -lc "bundle check || bundle install && bundle exec rails db:create db:migrate && bundle exec rails server -b 0.0.0.0"
+
+  dev-console:
+    <<: *app
+    command: bash -lc "bundle check || bundle install && bundle exec rails db:create db:migrate && bundle exec rails console"
+
+  test:
+    <<: *app
+    environment:
+      <<: *app_environment
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/training_test
+    command: bash -lc "bundle check || bundle install && bundle exec rails db:create db:migrate && bundle exec rspec"
+
+  test-console:
+    <<: *app
+    environment:
+      <<: *app_environment
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/training_test
+    command: bash -lc "bundle check || bundle install && bundle exec rails db:create db:migrate && bundle exec rails console"
+
+  prod-console:
+    <<: *app
+    environment:
+      <<: *app_environment
+      RAILS_ENV: production
+      RAILS_SERVE_STATIC_FILES: "true"
+      SECRET_KEY_BASE: local-production-console-secret
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/training_production
+    command: bash -lc "bundle check || bundle install && bundle exec rails db:create db:migrate && bundle exec rails console"
+
+volumes:
+  postgres_data:
+  bundle_cache:

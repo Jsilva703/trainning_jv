@@ -1,0 +1,9 @@
+.git
+.idea
+.bundle
+vendor/bundle
+log/*
+tmp/*
+storage/*
+coverage
+.env
